@@ -67,3 +67,15 @@ story/local/
 
 # Build outputs
 *.spec
+
+# Web build (Vite / Node)
+node_modules/
+.vite/
+.firebase/
+coverage/
+*.log
+.env
+.claude/settings.local.json
+secrets.local.json
+# Local screenshots from scripts/drive.mjs
+playtests/
