@@ -1,112 +1,115 @@
 # Helixfall
 
-An original FTL-inspired roguelike spaceship sim written in Python with the
-[Arcade](https://api.arcade.academy/) library. The game draws on FTL: Faster
-Than Light and its FTL Multiverse mod for genre conventions and scope ambition
-— many weapons, many species, lots of story arcs, multiple factions — but
-tells its own story with its own names, lore, and balance.
+**▶ Play: https://dragonkyro.github.io/FTL/**
 
-Setting: ten thousand years after a galactic civilization (the Vyrnari)
-vanished, the FTL conduit network they left behind — the **Helix Gates** —
-is failing. One ship, one captain, one collapsing galaxy.
+A story-driven starship roguelike for the browser. Real-time-with-pause ship
+combat in the tradition of FTL: Faster Than Light, but **every ship is the
+protagonist of its own campaign**: choosing a ship chooses whose story you live.
 
-This is a personal project. The Python package is still named `ftl/` for
-historical reasons; the game's title is *Helixfall*.
+> Ten thousand years after the Vyrnari vanished, the Helix Gates they left
+> behind are failing one by one — and something is coming through.
 
-## Status
+## What's in it
 
-**Phase 0 — Framework.** The project skeleton, base classes, tooling, and
-tests exist. There is no real gameplay yet.
+- **13 ships, 13 campaigns.** Each has an 8-sector authored storyline with
+  branching choices, crew who react (and quit, or die), mid-campaign set
+  pieces, a campaign-specific final boss and 3–5 endings. The same events are
+  seen from different sides: the shrine one ship defends is the shrine another
+  is sent to burn.
+- **A galaxy-wide mystery.** Seven fragments of the truth about the Gates are
+  scattered across the campaigns. No single voyage tells you everything.
+- **21 playable species** (+2 enemy-only), each with mechanical quirks:
+  oxygen-draining metal-eaters, phase-walkers who ignore walls, fire-born
+  embers, symbiotes that heal by feeding, pacifist healers, Vyrnari automata,
+  telepaths, precogs, crystalline lockdown specialists and more.
+- **74 weapons in 20 families**: pulse, heavy, ion, beam, missile, swarm, bomb,
+  flak, kinetic (shield-piercing), chain (accelerating), charge (stored
+  volleys), cryo, radiation, gravity, spore, harmonic (resonance), siphon
+  (power drain), phase (shield-skipping), fire and lance.
+- **23 ship systems**, including seven new ones: Echo Lens (foresight
+  evasion), Hull Weave (self-repair), Ward Projector (damage-soaking ward),
+  Grav Anchor (stop enemies fleeing), Siphon Core (steal reactor power),
+  Fabricator (build ammo) and Armory (crew combat).
+- **17 factions** with reputation, rivalries, stores and event pools, from the
+  Consilium of Stars and Iron Concordat to the Quarantine Wardens and the
+  Outerlight.
+- **The Collapse**: a front of failing Gates sweeps across each sector map.
+  Beacons it swallows go dark, and dark beacons are dangerous.
+- 14 drones, 34 augments, 10 enemy hull classes dressed by faction, 13
+  three-phase bosses, 20 sector types and 8 environmental hazards.
+- All art is procedural Canvas (hulls grown from room layouts, animated crew),
+  and all audio is synthesized WebAudio. There are no asset files.
+- Cloud saves (Google sign-in) in a shared Firebase project, plus a Codex of
+  species, factions, ships, arsenal, systems and truth fragments.
 
-## Stack
+## How to play
 
-- Python **3.11+**
-- Arcade **3.x** (pyglet 2)
-- PyYAML, pydantic v2 for data-driven content
-- pytest, ruff, mypy, pre-commit
+| | |
+|---|---|
+| Star map | Click a linked beacon to jump (1 fuel). Story beacons glow in your campaign's colour. |
+| Power | Left-click a system icon to add a bar, right-click to remove one. |
+| Weapons | Click a weapon card (or `1`–`4`), then click an enemy room. Beams: press on a room and drag. |
+| Crew | Click or drag-select crew; right-click a room to send them. |
+| Doors | Click a door to hold it open/shut; **Vent** opens the airlocks too. |
+| Time | `Space` pauses (orders still work), `F` fast-forward, `J` jump when FTL is charged. |
 
-## Quickstart
+## Development
 
 ```bash
-python -m venv .venv
-# Windows:  .venv\Scripts\activate
-# *nix:     source .venv/bin/activate
-pip install -e ".[dev]"
-pre-commit install
+npm install          # then: npm run fix-lock (keep the lockfile on registry.npmjs.org)
+npm run dev          # http://localhost:5173/FTL/
+npm run test:run     # sim tests, every ship fights, content validation
+npm run validate     # content linter (cross-references in every event/campaign)
+npm run balance      # bot fights per ship at sectors 1/3/5/7
+npm run build        # tsc + vite build → dist/
 ```
 
-Run the game (placeholder main menu for now):
+Dev URL shortcuts: `?dev=<shipId>` (start a voyage), `&fight=2` (straight into a
+fight), `&boss=<bossId>`, `?unlock` (all ships), `?gallery=ships|bosses|enemies|crew`.
 
-```bash
-python helixfall.py     # convenience launcher (works without install)
-python -m ftl           # equivalent, requires `pip install -e .` or src on PYTHONPATH
-```
+Pushing `main` deploys to GitHub Pages via [.github/workflows/deploy.yml](.github/workflows/deploy.yml)
+(validate → test → build → Pages).
 
-Run tests / lint / type-check:
-
-```bash
-pytest
-ruff check .
-ruff format --check .
-mypy src
-pre-commit run --all-files
-```
-
-## Project layout
+### Layout
 
 ```
-src/ftl/        # game code
-  core/         # game loop, fixed-step simulation, scenes, RNG
-  data/         # YAML content loader + pydantic schemas
-  ships/        # Ship, Hull, Room, Door, Tile
-  systems/      # installed systems (weapons, shields, engines, ...)
-  crew/         # Crew unit, Species, Skills, AI
-  weapons/      # Weapon families + projectiles + on-hit effects
-  drones/       # Drone families
-  augments/     # passive augmentations w/ hook points
-  combat/       # combat state, targeting, damage pipeline
-  map/          # beacons, sectors, star map, galaxy, generation
-  events/       # story event engine (runtime — not the stories themselves)
-  upgrades/     # store / level transactions
-  scenarios/    # starting-run configs
-  scenes/       # arcade scenes (main menu, combat, star map, ...)
-  ui/           # HUD + widgets
-  save/         # save/load
-  assets/       # texture/sound cache
-  util/         # pathfinding, geometry, timing
-content/        # data files for stats (ships, weapons, species, ...)
-story/          # narrative content (events, quests, dialogue)
-assets/         # binary assets (sprites, sounds, fonts) — placeholders for now
-tests/          # pytest unit + integration + content-validation suites
+src/game/        pure TypeScript game (no DOM): types, data, sim (combat), run (voyage)
+  data/          species, systems, weapons, drones+augments, factions, sectors, ships, enemies+bosses, codex
+  data/campaigns one file per campaign (auto-registered)
+  data/events    random-event pools by faction (auto-registered)
+  sim/           combat: build, power, damage, crew, combat step, AI, commands
+  run/           voyage: state, map, events runtime, loot, stores, enemy/boss specs, voyage state machine
+src/render/      procedural art: ship hulls, crew sprites, backdrops, icons, battle + map renderers
+src/ui/          React screens (title, hangar, intro, map, events, store, ship, combat, endings, codex, settings)
+src/store/       save document (meta, codex, unlocks, voyage), prefs
+src/net/         Firebase cloud sync (lazy-loaded)
+src/audio/       synthesized SFX and ambient score
+docs/            STORY.md (story bible), CAMPAIGNS.md, STORY_FORMAT.md, lore/
+scripts/         validate, balance, headless browser driver
 ```
 
-## Architecture in one paragraph
+## To-do
 
-Content is **hybrid**: a small set of *behavior classes* describes how a
-family of things works (e.g. `BeamWeapon`, `MissileWeapon`, `Species`), and
-*individual definitions* live as YAML files (e.g. a specific beam weapon's
-charge time and damage). Adding new variants is a YAML edit. Adding a new
-*kind* of behavior is a new class. The runtime is a fixed-step simulation
-(default 60 Hz) decoupled from rendering, so pause and speed-up are clean and
-gameplay is deterministic and testable.
+- [x] Rewrite from the Python/Arcade prototype to TypeScript + Vite + React + Canvas
+- [x] Combat sim: power, shields, evasion, weapons (20 families), beams/lances, drones, crew, fires, breaches, oxygen, doors, boarding, hacking, mind control, cloaking, bosses
+- [x] Voyage: sector maps, the Collapse front, event runtime, stores, upgrades, loadout, campaign beats and finales, endings
+- [x] Content: 21 species, 74 weapons, 23 systems, 17 factions, 13 ships, 13 bosses, 20 sector types
+- [x] Story: 13 ship campaigns (294 events, 62 endings) + 204 faction/generic pool events, truth fragments, codex — about 260,000 words
+- [x] Procedural art and animation; synthesized audio
+- [x] Local saves + cloud sync code; GitHub Pages workflow
+- [x] Use the shared Firebase project's "FTL" web app (`appId` in `src/net/firebaseConfig.ts`)
+- [ ] Deploy the updated `firestore.rules` (with the `helixfall` block) after syncing it to the other repos' copies
+- [ ] Enable GitHub Pages (Source: GitHub Actions) on the repo
+- [ ] Balance pass with real playtests (enemy scaling past sector 5; boss difficulty per campaign)
+- [ ] Tutorial voyage / first-run hints
+- [ ] Touch / small-screen controls
+- [ ] More art polish: per-weapon turret models, hull damage decals, boss-specific silhouettes
+- [ ] Music: per-campaign themes
+- [ ] More pool events per sector type; more cross-campaign callbacks via meta flags
+- [ ] Achievements and per-campaign ending gallery
 
-## Roadmap
+## Originality
 
-- **Phase 0** — Framework (this commit): structure, stubs, tooling, tests.
-- **Phase 1** — Vertical slice: one ship, one room layout, one fight against
-  a hardcoded enemy. Power, weapons charge, shields, hull damage.
-- **Phase 2** — All core systems (medbay, oxygen, doors, drones, teleporter,
-  cloaking, hacking, mind control, etc.) and base species set.
-- **Phase 3** — Star map, sector progression, jump fuel, beacon graph.
-- **Phase 4** — Story event runtime + first authored event pool.
-- **Phase 5** — Feature parity with vanilla FTL (mechanics + a content base).
-- **Phase 6+** — Expansion toward Multiverse-scale breadth with original
-  content (factions, species, weapons, dimensions, meta-progression).
-
-## A note on inspiration
-
-This project takes inspiration from FTL: Faster Than Light (Subset Games)
-and the FTL Multiverse mod community. It does **not** include or copy any
-proprietary names, sprites, audio, or text from those games. Everything
-content-side — species names, weapon names, factions, lore, art — is
-original to this project.
+Helixfall takes genre inspiration from FTL: Faster Than Light (Subset Games)
+and the FTL: Multiverse mod. It uses none of their names, ships, species,
+text, art or audio. All setting, story, species and content are original.
