@@ -96,7 +96,7 @@ export function backdrop(key: string, palette: [string, string, string], w: numb
     g.arc(px, py, pr + 2, Math.PI * 1.05, Math.PI * 1.6);
     g.stroke();
   }
-  if (opts.gate) drawGate(g, w * 0.58, h * 0.16, Math.min(w, h) * 0.12, hi, 0, rnd, 0.2);
+  if (opts.gate) drawGate(g, w * 0.58, h * 0.16, Math.min(w, h) * 0.12, hi, 0, 0.2);
   const stars: Backdrop['stars'] = [];
   for (let i = 0; i < 70; i++) stars.push({ x: rnd() * w, y: rnd() * h, r: 0.6 + rnd() * 1.4, tw: rnd() * 6, c: rnd() < 0.3 ? hi : '#ffffff', depth: 0.2 + rnd() * 0.8 });
   b = { base: c, w, h, stars };
@@ -108,7 +108,7 @@ export function backdrop(key: string, palette: [string, string, string], w: numb
 export function drawBackdrop(g: CanvasRenderingContext2D, b: Backdrop, w: number, h: number, t: number, drift = 6): void {
   g.drawImage(b.base, 0, 0, w, h);
   for (const s of b.stars) {
-    const a = 0.4 + 0.6 * Math.abs(Math.sin(t * 0.8 + s.tw));
+    const a = 0.55 + 0.45 * (0.5 + 0.5 * Math.sin(t * 0.6 + s.tw));
     const x = (((s.x - t * drift * s.depth) % w) + w) % w;
     g.fillStyle = rgba(s.c, a * 0.9);
     g.fillRect(x, s.y, s.r, s.r);
@@ -116,7 +116,11 @@ export function drawBackdrop(g: CanvasRenderingContext2D, b: Backdrop, w: number
 }
 
 /** A Helix Gate: two counter-rotating segmented rings with a glowing throat. */
-export function drawGate(g: CanvasRenderingContext2D, x: number, y: number, r: number, color: string, t: number, rnd = Math.random, failing = 0): void {
+/**
+ * `failing` (0..1) makes segments slowly dim and brighten, each on its own
+ * phase. Never random per frame: that strobes.
+ */
+export function drawGate(g: CanvasRenderingContext2D, x: number, y: number, r: number, color: string, t: number, failing = 0): void {
   const throat = g.createRadialGradient(x, y, 0, x, y, r * 0.9);
   throat.addColorStop(0, rgba('#ffffff', 0.5 * (1 - failing)));
   throat.addColorStop(0.3, rgba(color, 0.35 * (1 - failing * 0.5)));
@@ -131,10 +135,12 @@ export function drawGate(g: CanvasRenderingContext2D, x: number, y: number, r: n
     const rot = t * (ring ? -0.25 : 0.15);
     g.lineWidth = r * (ring ? 0.05 : 0.08);
     for (let i = 0; i < segs; i++) {
-      if (failing > 0 && rnd() < failing * 0.5) continue;
       const a0 = rot + (i / segs) * Math.PI * 2;
       const a1 = a0 + (Math.PI * 2) / segs - 0.12;
-      g.strokeStyle = rgba(ring ? color : '#cfd8e8', ring ? 0.8 : 0.65);
+      // Slow, smooth per-segment fade (period ~10-20 s), deeper when failing harder.
+      const wave = 0.5 + 0.5 * Math.sin(t * (0.3 + (i % 3) * 0.1) + i * 2.3 + ring * 1.1);
+      const dim = failing > 0 ? 1 - Math.min(0.85, failing * 1.6) * wave * wave : 1;
+      g.strokeStyle = rgba(ring ? color : '#cfd8e8', (ring ? 0.8 : 0.65) * dim);
       g.beginPath();
       g.arc(x, y, rr, a0, a1);
       g.stroke();

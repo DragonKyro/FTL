@@ -32,12 +32,14 @@ export function Title() {
       const gy = h * 0.46;
       const r = Math.min(w, h) * 0.3;
       // light bleeding through the failing gate
-      blitGlow(g, '#c58cff', gx, gy, r * 2.2, 0.25 + Math.sin(t * 0.7) * 0.05);
-      drawGate(g, gx, gy, r, '#5fe3d0', t, Math.random, 0.12 + 0.08 * Math.sin(t * 0.37));
+      blitGlow(g, '#c58cff', gx, gy, r * 2.2, 0.25 + Math.sin(t * 0.25) * 0.03);
+      drawGate(g, gx, gy, r, '#5fe3d0', t, 0.3);
       for (let i = 0; i < 18; i++) {
         const a = t * 0.05 + i * 0.35;
-        const d = r * (0.2 + ((t * 0.08 + i * 0.13) % 1) * 1.3);
-        blitGlow(g, i % 3 ? '#e8f4ff' : '#c58cff', gx + Math.cos(a) * d, gy + Math.sin(a) * d * 0.5, 6 + (i % 4) * 3, 0.5);
+        const p = (t * 0.08 + i * 0.13) % 1;
+        const d = r * (0.2 + p * 1.3);
+        // fade in and out over each mote's life so none pops when it loops
+        blitGlow(g, i % 3 ? '#e8f4ff' : '#c58cff', gx + Math.cos(a) * d, gy + Math.sin(a) * d * 0.5, 6 + (i % 4) * 3, 0.5 * Math.sin(p * Math.PI));
       }
       raf = requestAnimationFrame(draw);
     };

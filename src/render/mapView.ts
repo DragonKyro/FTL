@@ -162,7 +162,7 @@ export class MapView {
       g.arc(x, y, 3.5, 0, Math.PI * 2);
       g.fill();
     } else if (b.kind === 'exit' || b.kind === 'boss') {
-      drawGate(g, x, y, r + 4, b.kind === 'boss' ? '#ff5a5a' : '#7fe3a1', now, Math.random, b.dark ? 0.5 : 0);
+      drawGate(g, x, y, r + 4, b.kind === 'boss' ? '#ff5a5a' : '#7fe3a1', now, b.dark ? 0.5 : 0);
     } else {
       g.beginPath();
       g.arc(x, y, r, 0, Math.PI * 2);
